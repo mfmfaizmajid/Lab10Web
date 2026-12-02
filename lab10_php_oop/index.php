@@ -1,0 +1,45 @@
+<?php
+require_once __DIR__ . "/class/Database.php";
+require_once __DIR__ . "/class/Form.php";
+
+session_start();
+
+$path = $_SERVER["PATH_INFO"] ?? "/artikel/index";
+$segments = array_values(array_filter(explode("/", trim($path, "/"))));
+
+$module = $segments[0] ?? "artikel";
+$page   = $segments[1] ?? "index";
+
+$routes = [
+    "artikel/index"   => __DIR__ . "/module/artikel/index.php",
+    "artikel/tambah"  => __DIR__ . "/module/artikel/tambah.php",
+    "artikel/ubah"    => __DIR__ . "/module/artikel/ubah.php",
+    "artikel/hapus"   => __DIR__ . "/module/artikel/hapus.php",
+    "kategori/index"  => __DIR__ . "/module/kategori/index.php",
+    "kategori/tambah" => __DIR__ . "/module/kategori/tambah.php",
+    "kategori/ubah"   => __DIR__ . "/module/kategori/ubah.php",
+    "kategori/hapus"  => __DIR__ . "/module/kategori/hapus.php"
+];
+
+$routeKey = $module . "/" . $page;
+
+// Proses redirect sebelum output HTML jika route merupakan hapus atau POST valid
+if (in_array($routeKey, ["artikel/hapus", "kategori/hapus"], true) && isset($routes[$routeKey])) {
+    require $routes[$routeKey];
+    exit;
+}
+
+ob_start();
+include __DIR__ . "/template/header.php";
+
+if (isset($routes[$routeKey])) {
+    require $routes[$routeKey];
+} else {
+    http_response_code(404);
+    echo "<h2>404 Modul atau halaman tidak ditemukan</h2>";
+    echo "<p>Route <strong>" . htmlspecialchars($routeKey, ENT_QUOTES, "UTF-8") . "</strong> tidak terdaftar dalam sistem.</p>";
+}
+
+include __DIR__ . "/template/footer.php";
+ob_end_flush();
+?>
